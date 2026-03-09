@@ -16,6 +16,17 @@ func (rec statusRecorder) WriteHeader(code int) {
 	rec.ResponseWriter.WriteHeader(code)
 }
 
+func (r *Router) Use(mw func(http.Handler) http.Handler) {
+	r.middleware = append(r.middleware, mw)
+}
+
+func (r *Router) chain(h http.Handler) http.Handler {
+	for i := len(r.middleware) - 1; i >= 0; i-- {
+		h = r.middleware[i](h)
+	}
+	return h
+}
+
 func LoggingMiddleware(next http.Handler) http.Handler {
 	// We use http.HandlerFunc to turn this anonymous function into a valid Handler!
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
