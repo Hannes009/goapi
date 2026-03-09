@@ -7,7 +7,7 @@ type Router struct {
 	middleware []func(http.Handler) http.Handler
 }
 
-func newRouter() *Router {
+func NewRouter() *Router {
 	return &Router{
 		mux: http.NewServeMux(),
 	}
